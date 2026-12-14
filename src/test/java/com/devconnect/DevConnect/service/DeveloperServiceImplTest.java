@@ -63,10 +63,10 @@ class DeveloperServiceImplTest {
 
         when(developerRepository.existsByEmailIgnoreCase("alice@example.com")).thenReturn(false);
         when(developerRepository.existsByPhoneNumber("+1-555-111-2222")).thenReturn(false);
-        when(developerRepository.findByLinkedInURL("https://linkedin.com/in/alice"))
-                .thenReturn(Optional.empty());
-        when(developerRepository.findByGithubInURL("alice"))
-                .thenReturn(Optional.empty());
+        when(developerRepository.existsByLinkedInURL("https://linkedin.com/in/alice"))
+                .thenReturn(false);
+        when(developerRepository.existsByGithubInURL("alice"))
+                .thenReturn(false);
         when(skillRepository.findByNameIgnoreCase("Java")).thenReturn(Optional.of(javaSkill));
         when(developerRepository.save(any(Developer.class))).thenAnswer(inv -> {
             Developer d = inv.getArgument(0);

@@ -248,6 +248,10 @@ class DeveloperControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Alice Johnson"));
 
+        when(developerService.getDevelopersBySkill("Kotlin", null)).thenReturn(List.of());
+        mockMvc.perform(get("/api/v1/developers/search").param("skill", "Kotlin"))
+                .andExpect(status().isNoContent());
+
         when(developerService.getDevelopersBySkill(" ", null))
                 .thenThrow(new BadRequestException("Skill parameter must not be blank"));
 

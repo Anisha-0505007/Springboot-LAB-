@@ -55,14 +55,10 @@ public class DeveloperServiceImpl implements DeveloperService {
             throw new BadRequestException("Skill parameter must not be blank");
         }
 
-        List<Developer> matchingDevelopers = developerRepository.findDevelopersBySkill(skill.trim());
         String normalizedName = skillMapper.normalizeBlankToNull(name);
-        if (normalizedName != null) {
-            String lowerName = normalizedName.toLowerCase();
-            matchingDevelopers = matchingDevelopers.stream()
-                    .filter(d -> d.getName() != null && d.getName().toLowerCase().contains(lowerName))
-                    .toList();
-        }
+        List<Developer> matchingDevelopers = normalizedName != null
+                ? developerRepository.findDevelopersBySkillAndName(skill.trim(), normalizedName)
+                : developerRepository.findDevelopersBySkill(skill.trim());
 
         return matchingDevelopers.stream()
                 .map(developerMapper::toSummaryResponseDTO)
@@ -185,10 +181,10 @@ public class DeveloperServiceImpl implements DeveloperService {
         if (developerRepository.existsByPhoneNumber(phoneNumber)) {
             throw new DuplicateResourceException("Developer with this phone number already exists");
         }
-        if (linkedInUrl != null && developerRepository.findByLinkedInURL(linkedInUrl).isPresent()) {
+        if (linkedInUrl != null && developerRepository.existsByLinkedInURL(linkedInUrl)) {
             throw new DuplicateResourceException("Developer with this LinkedIn URL already exists");
         }
-        if (gitHubUrl != null && developerRepository.findByGithubInURL(gitHubUrl).isPresent()) {
+        if (gitHubUrl != null && developerRepository.existsByGithubInURL(gitHubUrl)) {
             throw new DuplicateResourceException("Developer with this GitHub URL already exists");
         }
     }

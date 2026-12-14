@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -73,6 +72,11 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
             " WHERE LOWER(s.name) = LOWER(:skillName)")
     List<Developer> findDevelopersBySkill(@Param("skillName") String skill);
 
+    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s " +
+            "WHERE LOWER(s.name) = LOWER(:skillName) " +
+            "AND LOWER(d.name) LIKE LOWER(CONCAT('%', :name, '%'))")
+    List<Developer> findDevelopersBySkillAndName(@Param("skillName") String skill, @Param("name") String name);
+
     /**
      * Derived Query : SELECT * FROM developers WHERE email = ? OR phone_number = ?
      * @param phoneNumber
@@ -94,6 +98,10 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
     Optional<Developer> findByLinkedInURL(String linkedInURL);
 
     Optional<Developer> findByGithubInURL(String githubInURL);
+
+    boolean existsByLinkedInURL(String linkedInURL);
+
+    boolean existsByGithubInURL(String githubInURL);
 
     boolean existsByLinkedInURLAndDeveloperIdNot(String linkedInURL, Long developerId);
 

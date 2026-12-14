@@ -240,6 +240,10 @@ class ProjectControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].projectId").value(10));
 
+        when(projectService.getProjectsBySkill("Kotlin")).thenReturn(List.of());
+        mockMvc.perform(get("/api/v1/projects/search").param("skill", "Kotlin"))
+                .andExpect(status().isNoContent());
+
         when(projectService.getProjectsBySkill(""))
                 .thenThrow(new BadRequestException("Skill parameter must not be blank"));
 
